@@ -36,11 +36,33 @@ def test_add_new_user(setup_database, connection):
     user = cursor.fetchone()
     assert user, "Пользователь должен быть добавлен в базу данных."
 
-# Возможные варианты тестов:
-"""
-Тест добавления пользователя с существующим логином.
-Тест успешной аутентификации пользователя.
-Тест аутентификации несуществующего пользователя.
-Тест аутентификации пользователя с неправильным паролем.
-Тест отображения списка пользователей.
-"""
+def test_add_user_with_existing_username(setup_database, connection):
+    """Тест добавления пользователя с существующим логином."""
+    add_user('testuser', 'user1@example.com', 'password123')
+    add_user('testuser', 'user2@example.com', 'password456')
+    cursor = connection.cursor()
+    cursor.execute(
+        "SELECT COUNT(*) FROM users WHERE username='testuser';"
+    )
+    count = cursor.fetchone()[0]
+    assert count == 1, (
+        "Пользователь с существующим логином не должен "
+        "добавляться повторно."
+    )
+
+def test_good_new_user_authentication(setup_database):
+    """Тест успешной аутентификации пользователя."""
+    add_user('testuser1', 'user3@example.com', 'password234')
+    result = authenticate_user('testuser1', 'password234')
+    assert result is True, (
+        "Пользователь должен успешно аутентифицироваться."
+    )
+
+def test_bad_new_user_authentication(setup_database):
+    """Тест аутентификации пользователя с неправильным паролем."""
+    add_user('testuser2', 'user4@example.com', 'password987')
+    result = authenticate_user('testuser2', 'password789')
+    assert result is False, (
+        "Пользователь не должен успешно аутентифицироваться."
+    )
+
